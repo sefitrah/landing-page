@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.png">
+<title>Sefitrah D-Day Checklist</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#DFF1EF;--card:#FFFDF8;--ink:#1F3533;--teal:#2F6F6A;--line:#C5DEDB;--muted:#5F7471;--warn:#A23A2E}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 'Plus Jakarta Sans',sans-serif}
+main{max-width:640px;margin:auto;padding:20px 16px 80px}
+h1,h2{font-family:'Cormorant Garamond',serif;line-height:1.15}
+h1{font-size:32px;margin-bottom:12px} h2{font-size:22px;margin:22px 0 8px}
+button,input,textarea{font:inherit;color:inherit}
+input,textarea{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:8px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-weight:600}
+button.on,button.main{background:var(--teal);border-color:var(--teal);color:#fff}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0}.tabs button{white-space:nowrap}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:8px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.task{display:flex;gap:12px;width:100%;text-align:left;border-radius:14px;padding:13px;margin-bottom:8px;font-weight:400}
+.task i{width:24px;height:24px;flex:none;border:2px solid var(--teal);border-radius:50%;font-style:normal;text-align:center;line-height:20px}
+.task.done{opacity:.65}.task.done i{background:var(--teal);color:#fff}
+.task.urgent{border:2px solid var(--warn)}
+small{display:block;color:var(--muted);font-size:12px}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.bar div{height:100%;background:var(--teal);transition:width .3s}
+.sticky{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+.toast{position:fixed;bottom:20px;left:16px;right:16px;margin:auto;max-width:420px;background:var(--ink);color:#fff;border-radius:14px;padding:14px;text-align:center;z-index:3}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.10/babel.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+// ===== 1. ISI CONFIG FIREBASE =====
+const firebaseConfig = {
+  apiKey: "AIzaSyDROuGNDiqWJQO_VWEDz6PWwBcklQWMP4w",
+  authDomain: "sefitrah-team.firebaseapp.com",
+  projectId: "sefitrah-team",
+  storageBucket: "sefitrah-team.firebasestorage.app",
+  messagingSenderId: "370352602947",
+  appId: "1:370352602947:web:7a3fde9b167b720856b9f6"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+// ===== 2. GANTI BARIS INI DENGAN BLOK "const TEMPLATE = [...]" DARI FILE LAMA =====
+const TEMPLATE = [
+  { title: "Leader / Koorlap", person: "Amanda", items: {
+    "H-1": ["Konfirmasi kehadiran seluruh vendor untuk besok", "Cross-check rundown final dengan Event Coordinator", "Pastikan semua pembayaran vendor tidak ada yang tertunda", "Briefing terakhir seluruh tim WO", "Cek prakiraan cuaca H-1", "Pastikan kontak darurat semua PIC sudah lengkap"],
+    Persiapan: ["Koordinasi semua vendor", "Briefing WO team", "Cek kesiapan dekor, catering, sound, dokumentasi", "Kontak koordinator keluarga", "Cek cuaca & siapkan rencana cadangan indoor/outdoor", "Konfirmasi pelunasan vendor sebelum hari H", "Review rundown final bersama seluruh tim"],
+    Akad: ["Monitor jalannya rundown", "Backup stage manager", "Pastikan semua pengisi acara ready", "Handle kendala mendadak", "Pantau waktu mulai vs jadwal, siapkan penyesuaian jika molor"],
+    Resepsi: ["Kontrol flow acara tetap on time", "Koordinasi MC & semua tim", "Pastikan tamu flow lancar", "Jadi decision maker untuk keputusan mendadak (venue, cuaca, teknis)"],
+    Closing: ["Pastikan semua barang clear", "Final check seluruh tim", "Final check berita acara, pastikan serah terima terdokumentasi", "Pimpin evaluasi singkat tim sebelum bubar", "Pastikan pembayaran vendor on-site (jika ada) selesai"],
+  }},
+  { title: "Groom Assist", person: "Rafi", items: {
+    "H-1": ["Konfirmasi ulang ke CPP soal barang bawaan (cincin, mahar, baju ganti)", "Cek kesiapan groomsmen", "Reminder CPP istirahat cukup malam ini", "Konfirmasi waktu & titik jemput besok pagi"],
+    Persiapan: ["Perkenalan ke CPP & keluarga", "Cek mahar (jumlah & bentuk)", "Cek cincin nikah", "Cek seserahan simbolis", "Reminder CPP bawa cincin & mahar", "Reminder HP silent & alarm dimatikan saat acara", "Reminder sarapan dan minum air", "Reminder tarik napas, jangan terburu-buru saat ijab", "Reminder bawa baju & sepatu ganti dalam 1 tas", "Reminder bawa sepatu pantofel/selop sesuai attire", "Reminder bawa obat-obatan pribadi", "Pastikan semua rombongan siap", "Koordinasi waktu berangkat", "Update ke WO posisi CPP", "Pastikan sesi foto CPP & keluarga langsung setelah tiba di venue", "Briefing keluarga CPP soal alur barisan", "Briefing & trial pengalungan melati sampai duduk", "Pastikan keluarga CPP tidak mendekat gedung sebelum dipanggil", "Tandai pemegang mahar, cincin, dan seserahan simbolis", "Info seserahan dipangku dulu sebelum diserahkan", "Jelaskan prioritas kursi dalam gedung untuk keluarga inti, sesepuh, pemegang seserahan", "Brief CPP soal pengalungan melati, salam namaste ke ibu CPW, posisi duduk, alur ijab kabul", "Reminder CPP jawab ijab jelas, tempo pas, fokus ke penghulu, gerakan tidak terburu-buru", "Cek kondisi emosional CPP, bantu tenangkan jika gugup", "Pastikan hidrasi CPP terjaga sebelum masuk akad"],
+    Akad: ["Dampingi CPP ke meja akad", "Pastikan mahar siap di tempat", "Pastikan mic sudah on", "Monitor kelancaran ijab"],
+    Resepsi: ["Brief entrance resepsi", "Pastikan CPP siap (attire, posisi)", "Dampingi selama acara", "Ingatkan CPP jadwal sholat/istirahat sejenak jika perlu"],
+    Closing: ["Pastikan CPP sudah makan", "Pastikan CPP tidak kelelahan", "Pastikan semua barang aman", "Bantu CPP ganti pakaian pulang jika diperlukan"],
+  }},
+  { title: "Bride Assist", person: "Atha", items: {
+    "H-1": ["Konfirmasi jadwal makeup & hair besok pagi", "Cek kelengkapan gaun, veil, aksesoris sudah di venue/hotel", "Reminder CPW istirahat cukup, jangan begadang", "Konfirmasi kehadiran bridesmaids besok"],
+    Persiapan: ["Perkenalan ke CPW sebagai Bride Assist", "Konfirmasi henna", "Konfirmasi sepatu/heels", "Konfirmasi aksesoris lainnya", "Briefing jam kehadiran bridesmaids", "Reminder CPW wajib sarapan & minum air", "Reminder jangan begadang", "Reminder keep calm & enjoy moment", "Reminder senyum", "Siapkan baju & sepatu ganti dalam 1 tas", "Reminder bawa obat-obatan pribadi", "Tanya apa yang bisa WO lakukan agar CPW lebih nyaman", "Brief CPW soal timing masuk, alur entrance sampai duduk, prosesi doa pengantin, jangan terburu-buru untuk dokumentasi", "Brief bridesmaids soal timing masuk, alur entrance, tugas bridesmaids, jangan ajak CPW ngobrol saat ijab", "Koordinasi dengan bridesmaid", "Koordinasi dengan keluarga", "Siapkan emergency kit (peniti, double tape, tisu, bedak tabur)", "Cek jadwal touch-up makeup/hair selama acara"],
+    Akad: ["Cue masuk sesuai musik", "Rapikan gaun", "Rapikan veil", "Pastikan langkah stabil", "Standby di area tunggu", "Buat barikade dengan bridesmaid agar CPW fokus dengar khutbah", "Monitor emosi/nervous CPW", "Siap bantu jika ada kendala", "Siapkan tisu jika CPW berkeringat", "Usahakan CPW tidak menangis sebelum entrance", "Arahkan sungkeman", "Arahkan sesi foto", "Arahkan tukar cincin", "Temani proses foto couple hingga selesai"],
+    Resepsi: ["Brief entrance resepsi", "Dampingi CPW di pelaminan", "Reminder senyum ke tamu", "Reminder jaga posture", "Bantu atur gaun/train saat CPW berpindah posisi atau foto"],
+    Closing: ["Pastikan CPW sudah makan", "Pastikan CPW tidak kelelahan", "Bantu ganti attire jika perlu"],
+  }},
+  { title: "Bride Family Liaison", person: "Insani", items: {
+    "H-1": ["Konfirmasi kehadiran keluarga inti & besar besok", "Cross-check daftar VIP family dengan Leader", "Pastikan logistik saweran sudah siap", "Briefing terakhir ke keluarga soal jam kumpul"],
+    Persiapan: ["Koordinasi dengan keluarga CPW inti & besar", "Ambil logistik saweran, serahkan ke Event Coordinator", "Briefing & trial prosesi pengalungan dan penyambutan CPP", "Arahan keluarga besar berdiri kanan-kiri saat pengalungan", "Identifikasi keluarga inti", "Identifikasi VIP family jika ada", "Identifikasi saksi keluarga CPW", "Briefing sambutan keluarga CPW maksimal 5 menit", "Identifikasi PIC barang berharga dan catering", "Pastikan semua keluarga tahu rundown", "Pastikan semua tahu posisi masing-masing", "Koordinasi dengan Bride Assist", "Koordinasi dengan Leader WO", "Catat kontak darurat keluarga inti"],
+    Akad: ["Arahkan keluarga ke posisi masing-masing", "Pastikan wali siap", "Pastikan saksi & sambutan siap", "Koordinasi jika ada perubahan mendadak", "Standby tisu untuk keluarga inti saat sungkeman", "Standby kebutuhan keluarga inti", "Ambil dan serahkan bingkisan untuk pengisi khutbah", "Kumpulkan keluarga sesuai urutan sesi foto", "Pastikan tidak ada yang terlewat sesi foto", "Bantu percepat flow foto"],
+    Resepsi: ["Pastikan keluarga siap entrance", "Pastikan keluarga tahu posisi di pelaminan", "Handle keluarga yang bingung", "Handle pergerakan naik/turun pelaminan", "Koordinasi keluarga untuk foto dengan tamu VIP", "Koordinasi keluarga bergantian di pelaminan"],
+    Closing: ["Kumpulkan keluarga inti", "Pastikan barang berharga sudah aman", "Pastikan tidak ada yang tertinggal", "Koordinasi dengan PIC barang berharga", "Koordinasi dengan Leader WO"],
+  }},
+  { title: "Event Coordinator", person: "Fathya", items: {
+    "H-1": ["Konfirmasi kehadiran MC, penghulu, pengisi acara besok", "Cross-check ulang rundown detail dengan Leader", "Cek kesiapan mic & sound dengan vendor", "Siapkan cadangan skrip MC"],
+    Persiapan: ["Perkenalan dan reminder jam kehadiran MC, khutbah, penghulu", "Cek mic & sound system", "Cek rundown detail", "Konfirmasi ulang durasi tiap sesi dengan MC"],
+    Akad: ["Kontrol timing acara", "Cue MC setiap sesi", "Kontrol flow acara", "Koordinasi dengan leader terkait timing acara", "Catat realisasi waktu", "Siapkan logistik saweran"],
+    Resepsi: ["Kontrol timing acara", "Cue entrance, games, bouquet", "Jaga alur tidak mundur", "Siapkan hand bouquet untuk lempar bouquet", "Siapkan hadiah-hadiah", "Siapkan skrip cadangan MC untuk kondisi darurat"],
+    Closing: ["Pastikan closing berjalan rapi", "Rekap realisasi waktu vs rundown untuk evaluasi"],
+  }},
+  { title: "F&B Coordinator & Crowd Control", person: "Aisyah", items: {
+    "H-1": ["Konfirmasi jumlah porsi final dengan catering", "Cross-check menu dengan permintaan alergi/pantangan", "Cek jadwal delivery makanan besok"],
+    Persiapan: ["Cek snack & coffee break", "Showing & tasting coffee break dengan keluarga", "Cek persiapan makanan resepsi", "Cek daftar tamu dengan alergi/pantangan makanan jika ada info dari keluarga"],
+    Akad: ["Pastikan snack siap", "Monitor persiapan dan distribusi lunch box vendor"],
+    Resepsi: ["Kontrol refill makanan", "Atur flow tamu makan", "Siapkan makanan untuk pengantin dan keluarga di stage maupun table", "Briefing singkat ke tim waiters soal prioritas area"],
+    Closing: ["Serahkan sisa makanan ke keluarga dan catat di berita acara"],
+  }},
+  { title: "Documentation & Sound Coordinator", person: "Davin", items: {
+    "H-1": ["Cross-check peralatan (kamera, mic, baterai, memory card)", "Konfirmasi playlist & backsound final", "Briefing tim dokumentasi soal rundown foto"],
+    Persiapan: ["Cek all mic & sound system", "Cek playlist & backsound", "Koordinasi rundown foto", "Brief tim dokumentasi", "Cek baterai cadangan dan kapasitas memory card/storage"],
+    Akad: ["Siapkan 2 mic di meja akad", "Play backsound sesuai rundown", "Handle musik entrance CPW", "Handle foto akad", "Arahkan sesi foto keluarga"],
+    Resepsi: ["Handle playlist music", "Pause saat sholat", "Koordinasi foto pelaminan", "Support sesi foto tamu", "Koordinasi sesi live streaming jika ada"],
+    Closing: ["Pastikan semua momen tercover", "Shutdown equipment"],
+  }},
+  { title: "Gift & Items Coordinator", person: "Nida", items: {
+    "H-1": ["Cek stok souvenir sudah sesuai jumlah tamu", "Siapkan gentong & logistik", "Konfirmasi lokasi penyimpanan kado & amplop besok"],
+    Persiapan: ["Siapkan gentong & logistik", "Koordinasi dengan keluarga"],
+    Akad: ["Kunci gentong uang sebelum 07.00 WIB", "Hitung tamu akad (counter)", "Pastikan serah terima seserahan lancar", "Handle mahar, cincin & buku nikah selama sesi foto", "Serahkan mahar dan buku nikah ke PIC keluarga", "Drop seserahan ke mobil setelah selesai foto (dibantu keluarga)"],
+    Resepsi: ["Brief penerima tamu", "Cek jumlah souvenir", "Jaga kado & amplop", "Monitor area penerimaan tamu", "Kontrol distribusi souvenir", "Siapkan buku tamu dan pastikan terisi rapi"],
+    Closing: ["Serah terima ke keluarga", "Dokumentasi berita acara"],
+  }},
+  { title: "Stopper In", person: "Nida, Insani, Fathya", items: {
+    "H-1": [],
+    Persiapan: ["Briefing posisi & jalur masuk tamu sebelum resepsi dimulai"],
+    Akad: [],
+    Resepsi: ["Arahkan tamu masuk", "Prioritaskan tamu VIP", "Kontrol antrian pelaminan", "Koordinasi dengan stopper out"],
+    Closing: [],
+  }},
+  { title: "Stopper Out", person: "Atha, Amanda", items: {
+    "H-1": [],
+    Persiapan: [],
+    Akad: [],
+    Resepsi: ["Arahkan tamu keluar", "Hindari penumpukan, arahkan ke stall jika buffet penuh", "Kontrol area buffet", "Bantu tamu yang kesulitan turun dari pelaminan"],
+    Closing: [],
+  }},
+  { title: "PIC Wedding Tart", person: "Ami", items: {
+    "H-1": ["Cek kondisi kue jika sudah delivered di H-1", "Konfirmasi jadwal delivery kue ke venue", "Cross-check logistik alat potong"],
+    Persiapan: ["Cek kondisi kue (bentuk, posisi, keamanan)", "Pastikan meja & display kue siap sebelum prosesi akad", "Cek logistik pisau kue", "Cek logistik gelas (2)", "Cek logistik server/spatula", "Cek logistik thinwall untuk spare sisa kue (simpan di belakang)", "Cek logistik sendok/garpu kecil", "Cek logistik tisu/lap"],
+    Akad: ["Standby di area wedding tart", "Pastikan kue tidak tersentuh tamu", "Koordinasi dengan dekor & catering soal posisi kue", "Standby sebelum sesi potong kue dimulai", "Siapkan semua alat potong", "Bantu positioning kue jika diperlukan", "Setelah prosesi amankan kue kembali ke meja", "Jaga kue tetap aman sampai waktu pemotongan lanjut (sekitar 12.00)", "Monitor kondisi kue (tidak rusak/geser/kena tamu)"],
+    Resepsi: ["Potong kue per slice", "Bagi kue 50:50 (CPP & CPW)", "Masukkan ke thinwall/wadah", "Koordinasi dengan PIC catering/keluarga"],
+    Closing: ["Pastikan seluruh kue sudah terbagi", "Bersihkan area wedding tart", "Rapikan alat & logistik", "Pastikan tidak ada sisa berantakan"],
+  }},
+  { title: "PIC VIP", person: "", items: {
+    "H-1": ["Finalisasi daftar tamu VIP", "Konfirmasi kebutuhan khusus VIP (kursi, parkir, dsb) ke venue", "Briefing tim soal protokol escort"],
+    Persiapan: ["Identifikasi daftar tamu VIP beserta signifikansinya (pejabat, tokoh, sesepuh)", "Koordinasi tempat duduk/parkir khusus VIP dengan venue", "Briefing protokol escort ke tim", "Siapkan welcome kit/name tag VIP jika ada", "Koordinasi dengan Bride Family Liaison soal VIP family"],
+    Akad: ["Standby di titik penjemputan/lobby untuk VIP", "Escort VIP dari kendaraan ke venue", "Pastikan VIP diarahkan ke kursi/area khusus", "Flagging ke tim dokumentasi untuk framing foto VIP", "Koordinasi dengan Leader jika ada VIP datang mendadak di luar jadwal"],
+    Resepsi: ["Dampingi VIP menuju pelaminan sesuai giliran", "Koordinasi dengan Stopper In/Out agar VIP tidak antre", "Pastikan VIP mendapat hidangan prioritas", "Standby untuk kebutuhan khusus VIP (kursi tambahan, penerjemah, dsb)"],
+    Closing: ["Escort VIP saat pulang", "Pastikan VIP menerima souvenir/oleh-oleh khusus jika ada", "Sampaikan ucapan terima kasih atas nama pengantin/keluarga"],
+  }},
+];
+// ==================================================================================
+
+const PHASES = ["H-1", "Persiapan", "Akad", "Resepsi", "Closing"];
+const NOBODY = "Belum ada PIC";
+
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const picsOf = r => { const p = (r.person || "").split(",").map(s => s.trim()).filter(Boolean); return p.length ? p : [NOBODY]; };
+// Tugas diawali "!" dianggap penting dan naik ke atas
+const tasksOf = ev => (ev.roles || []).flatMap(role => PHASES.flatMap(phase => (role.items[phase] || []).map(text => {
+  const key = `${phase}|||${text}`;
+  return { role, phase, text, key, done: ev.progress?.[role.id]?.[key], urgent: text.startsWith("!") };
+})));
+const pct = list => list.length ? Math.round(list.filter(t => t.done).length / list.length * 100) : 0;
+const Bar = ({ value }) => <div className="bar"><div style={{ width: value + "%" }} /></div>;
+const Tabs = ({ options, value, onChange }) => (
+  <div className="tabs">{options.map(([v, label]) =>
+    <button key={v} className={v === value ? "on" : ""} onClick={() => onChange(v)}>{label}</button>)}</div>
+);
+
+function App() {
+  const [events, setEvents] = useState(null);
+  const [eventId, setEventId] = useState(() => load("sf-event", null));
+  const [pins, setPins] = useState(() => load("sf-pins", {}));
+  const [form, setForm] = useState({ name: "", eventPin: "", leaderPin: "" });
+
+  useEffect(() => db.collection("events").onSnapshot(s => setEvents(s.docs.map(d => ({ id: d.id, ...d.data() })))), []);
+  useEffect(() => save("sf-event", eventId), [eventId]);
+  useEffect(() => save("sf-pins", pins), [pins]);
+
+  if (!events) return <main>Memuat...</main>;
+  const ev = events.find(e => e.id === eventId);
+
+  const create = () => {
+    if (!form.name || !form.eventPin || !form.leaderPin) return alert("Lengkapi nama dan kedua PIN dulu.");
+    const roles = TEMPLATE.map((r, i) => ({ id: `r-${Date.now()}-${i}`, ...r }));
+    db.collection("events").add({ ...form, roles, progress: {} });
+    setForm({ name: "", eventPin: "", leaderPin: "" });
+  };
+
+  return (
+    <main>
+      <img src="logo.png" alt="Sefitrah" style={{ width: 110, display: "block", margin: "0 auto 20px" }} />
+      {!ev ? <>
+        <h1>Bismillah, hari ini pegang acara siapa?</h1>
+        {events.map(e => <button key={e.id} className="task" onClick={() => setEventId(e.id)}>{e.name}</button>)}
+        {!events.length && <p>Belum ada event. Buat yang pertama di bawah.</p>}
+        <h2>Buat event baru</h2>
+        {[["name", "Nama event"], ["eventPin", "PIN tim"], ["leaderPin", "PIN leader"]].map(([k, label]) =>
+          <input key={k} placeholder={label} value={form[k]} onChange={e => setForm({ ...form, [k]: e.target.value })} />)}
+        <button className="main" onClick={create}>Buat event</button>
+      </> : pins[ev.id] !== ev.eventPin && pins["L" + ev.id] !== ev.leaderPin ?
+        <Pin label="PIN tim" expect={ev.eventPin} onOk={p => setPins({ ...pins, [ev.id]: p })} onBack={() => setEventId(null)} />
+      : <Event ev={ev} isLead={pins["L" + ev.id] === ev.leaderPin} onLead={p => setPins({ ...pins, ["L" + ev.id]: p })} onBack={() => setEventId(null)} />}
+    </main>
+  );
+}
+
+function Pin({ label, expect, onOk, onBack }) {
+  const [v, setV] = useState("");
+  const [wrong, setWrong] = useState(false);
+  const submit = () => v === expect ? onOk(v) : setWrong(true);
+  return <div className="card">
+    <h2 style={{ marginTop: 0 }}>Masukkan {label}</h2>
+    <input type="password" inputMode="numeric" autoFocus value={v} onChange={e => setV(e.target.value)} onKeyDown={e => e.key === "Enter" && submit()} />
+    {wrong && <p style={{ color: "var(--warn)" }}>PIN salah, coba lagi.</p>}
+    <div className="row"><button className="main" onClick={submit}>Masuk</button>{onBack && <button onClick={onBack}>Kembali</button>}</div>
+  </div>;
+}
+
+function Event({ ev, isLead, onLead, onBack }) {
+  const [view, setView] = useState("tugas");
+  const [me, setMe] = useState(() => load("sf-me", ""));
+  const [pic, setPic] = useState(me || "all");
+  const [phase, setPhase] = useState(() => tasksOf(ev).find(t => !t.done)?.phase || "H-1");
+  const [onlyOpen, setOnlyOpen] = useState(false);
+  const [toast, setToast] = useState("");
+
+  const all = tasksOf(ev);
+  const people = [...new Set((ev.roles || []).flatMap(picsOf))];
+  const mine = all.filter(t => pic === "all" || picsOf(t.role).includes(pic));
+  const shown = mine.filter(t => t.phase === phase && (!onlyOpen || !t.done)).sort((a, b) => b.urgent - a.urgent);
+  const ref = db.collection("events").doc(ev.id);
+
+  useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(""), 3000); return () => clearTimeout(id); }, [toast]);
+
+  const choosePic = p => { setPic(p); if (!me && p !== "all" && p !== NOBODY) { setMe(p); save("sf-me", p); } };
+
+  // FieldPath: teks bertitik ("07.00 WIB") tidak lagi pecah jadi field bertingkat
+  const toggle = t => {
+    const path = new firebase.firestore.FieldPath("progress", t.role.id, t.key);
+    ref.update(path, t.done ? firebase.firestore.FieldValue.delete() : { by: me || "Tim", at: Date.now() })
+      .catch(() => setToast("Gagal menyimpan. Cek koneksi lalu coba lagi."));
+    if (!t.done && mine.filter(x => x.phase === phase && !x.done).length === 1)
+      setToast(`Alhamdulillah, ${phase} beres! Makasih, ${me || "tim"}.`);
+  };
+
+  const remind = (name, open) => {
+    const list = open.slice(0, 8).map(t => `• [${t.phase}] ${t.text.replace(/^!/, "")}`).join("\n");
+    const more = open.length > 8 ? `\n…dan ${open.length - 8} lainnya` : "";
+    window.open("https://wa.me/?text=" + encodeURIComponent(`Halo ${name}, masih ada ${open.length} tugas di ${ev.name}:\n${list}${more}\n\nYuk diceklis: ${location.href}`));
+  };
+
+  return <>
+    <div className="row"><button onClick={onBack}>Ganti event</button>
+      {me && <button onClick={() => { setMe(""); save("sf-me", ""); setPic("all"); }}>Saya {me} (ganti)</button>}</div>
+    <h1 style={{ marginTop: 12 }}>{ev.name}</h1>
+    <Tabs value={view} onChange={setView} options={[["tugas", "Tugas"], ["pantau", "Pantau tim"], ["setup", "Setup"]]} />
+
+    {view === "tugas" && <>
+      {!me && <div className="card">Pilih namamu di bawah. Cukup sekali, nanti langsung diingat.</div>}
+      <div className="sticky">
+        <Tabs value={pic} onChange={choosePic} options={[["all", "Semua"], ...people.map(p => [p, p])]} />
+        <Tabs value={phase} onChange={setPhase} options={PHASES.map(p => [p, `${p} (${mine.filter(t => t.phase === p && !t.done).length})`])} />
+        <Bar value={pct(mine)} />
+        <div className="row"><b>{mine.filter(t => !t.done).length ? `${mine.filter(t => !t.done).length} tugas lagi` : "Semua beres"}</b>
+          <button className={onlyOpen ? "on" : ""} onClick={() => setOnlyOpen(!onlyOpen)}>Belum selesai saja</button></div>
+      </div>
+      {(ev.roles || []).map(role => {
+        const list = shown.filter(t => t.role.id === role.id);
+        return list.length > 0 && <section key={role.id}>
+          <h2>{role.title}<small>{role.person || NOBODY}</small></h2>
+          {list.map(t => <button key={t.key} className={`task ${t.done ? "done" : ""} ${t.urgent && !t.done ? "urgent" : ""}`} aria-pressed={!!t.done} onClick={() => toggle(t)}>
+            <i>{t.done ? "✓" : ""}</i>
+            <span>{t.text.replace(/^!/, "")}
+              {t.done?.at && <small>{t.done.by}, {new Date(t.done.at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}</small>}</span>
+          </button>)}
+        </section>;
+      })}
+      {!shown.length && <p style={{ marginTop: 20 }}>Tidak ada tugas tersisa di filter ini.</p>}
+    </>}
+
+    {view !== "tugas" && !isLead && <Pin label="PIN leader" expect={ev.leaderPin} onOk={onLead} />}
+
+    {view === "pantau" && isLead && <>
+      <div className="card"><b>Total tim {pct(all)}%</b><Bar value={pct(all)} /></div>
+      {people.map(p => ({ p, list: all.filter(t => picsOf(t.role).includes(p)) })).sort((a, b) => pct(a.list) - pct(b.list)).map(({ p, list }) => {
+        const open = list.filter(t => !t.done).sort((a, b) => (b.phase === phase) - (a.phase === phase) || b.urgent - a.urgent);
+        return <div className="card" key={p}>
+          <div className="row"><b>{p}</b><span>{list.length - open.length}/{list.length}</span></div>
+          <Bar value={pct(list)} />
+          <div className="row"><button onClick={() => { setPic(p); setView("tugas"); }}>Lihat tugas</button>
+            {open.length > 0 && <button className="main" onClick={() => remind(p, open)}>Ingatkan via WA</button>}</div>
+        </div>;
+      })}
+    </>}
+
+    {view === "setup" && isLead && <>
+      <p>Satu tugas per baris. Awali dengan ! untuk tugas penting. Beberapa PIC dipisah koma.</p>
+      {(ev.roles || []).map(r => <RoleEditor key={r.id} role={r}
+        onUpdate={patch => ref.update({ roles: ev.roles.map(x => x.id === r.id ? { ...x, ...patch } : x) })}
+        onRemove={() => confirm(`Hapus role ${r.title}?`) && ref.update({ roles: ev.roles.filter(x => x.id !== r.id) })} />)}
+      <button onClick={() => ref.update({ roles: [...(ev.roles || []), { id: `r-${Date.now()}`, title: "Role baru", person: "", items: {} }] })}>Tambah role</button>
+    </>}
+    {toast && <div className="toast" role="status">{toast}</div>}
+  </>;
+}
+
+function RoleEditor({ role, onUpdate, onRemove }) {
+  return <details className="card">
+    <summary><b>{role.title}</b> ({role.person || NOBODY})</summary>
+    <input defaultValue={role.title} placeholder="Nama role" onBlur={e => onUpdate({ title: e.target.value })} />
+    <input defaultValue={role.person} placeholder="Nama PIC" onBlur={e => onUpdate({ person: e.target.value })} />
+    {PHASES.map(p => <label key={p}>{p}
+      <textarea rows="4" defaultValue={(role.items[p] || []).join("\n")}
+        onBlur={e => onUpdate({ items: { ...role.items, [p]: e.target.value.split("\n").map(s => s.trim()).filter(Boolean) } })} /></label>)}
+    <button onClick={onRemove}>Hapus role</button>
+  </details>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
