@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/png" href="favicon.png">
+<title>SEFITRAH D-Day Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+  body { background: #DFF1EF; }
+</style>
+
+<!-- ====================================================================
+  LANGKAH WAJIB SEBELUM DIPAKAI:
+  1. Buka https://console.firebase.google.com -> buat project baru (gratis).
+  2. Di project itu, buka "Firestore Database" -> Create database -> mode "Test" dulu.
+  3. Di menu Project settings -> scroll ke "Your apps" -> klik ikon "</>" (Web app) -> daftarkan.
+  4. Firebase akan kasih object firebaseConfig -> COPY PASTE ke bawah ini, gantikan yang placeholder.
+==================================================================== -->
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.10/babel.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script type="text/babel" data-plugins="transform-react-jsx">
+const { useState, useEffect } = React;
+
+// ====== GANTI DENGAN CONFIG DARI FIREBASE CONSOLE KAMU ======
+const firebaseConfig = {
+  apiKey: "AIzaSyDROuGNDiqWJQO_VWEDz6PWwBcklQWMP4w",
+  authDomain: "sefitrah-team.firebaseapp.com",
+  projectId: "sefitrah-team",
+  storageBucket: "sefitrah-team.firebasestorage.app",
+  messagingSenderId: "370352602947",
+  appId: "1:370352602947:web:7a3fde9b167b720856b9f6"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+// ==============================================================
+
+const PHASES = ["H-1", "Persiapan", "Akad", "Resepsi", "Closing"];
+const PHASE_CODE = { "H-1": "H-1", Persiapan: "PREP", Akad: "AKAD", Resepsi: "RESP", Closing: "CLSE" };
+const C = {
+  ink: "#211F1C", paper: "#DFF1EF", card: "#FFFDF8", line: "#DBD4C4", lineStrong: "#B9B099",
+  muted: "#8A8172", green: "#2F6B4A", greenBg: "#E4EEE5", amber: "#B8752A", amberBg: "#F5E9D8",
+  red: "#A23A2E", redBg: "#F3E1DE",
+};
+
+// ====================== TEMPLATE DEFAULT ROLE ======================
+const TEMPLATE = [
+  { title: "Leader / Koorlap", person: "Amanda", items: {
+    "H-1": ["Konfirmasi kehadiran seluruh vendor untuk besok", "Cross-check rundown final dengan Event Coordinator", "Pastikan semua pembayaran vendor tidak ada yang tertunda", "Briefing terakhir seluruh tim WO", "Cek prakiraan cuaca H-1", "Pastikan kontak darurat semua PIC sudah lengkap"],
+    Persiapan: ["Koordinasi semua vendor", "Briefing WO team", "Cek kesiapan dekor, catering, sound, dokumentasi", "Kontak koordinator keluarga", "Cek cuaca & siapkan rencana cadangan indoor/outdoor", "Konfirmasi pelunasan vendor sebelum hari H", "Review rundown final bersama seluruh tim"],
+    Akad: ["Monitor jalannya rundown", "Backup stage manager", "Pastikan semua pengisi acara ready", "Handle kendala mendadak", "Pantau waktu mulai vs jadwal, siapkan penyesuaian jika molor"],
+    Resepsi: ["Kontrol flow acara tetap on time", "Koordinasi MC & semua tim", "Pastikan tamu flow lancar", "Jadi decision maker untuk keputusan mendadak (venue, cuaca, teknis)"],
+    Closing: ["Pastikan semua barang clear", "Final check seluruh tim", "Final check berita acara, pastikan serah terima terdokumentasi", "Pimpin evaluasi singkat tim sebelum bubar", "Pastikan pembayaran vendor on-site (jika ada) selesai"],
+  }},
+  { title: "Groom Assist", person: "Rafi", items: {
+    "H-1": ["Konfirmasi ulang ke CPP soal barang bawaan (cincin, mahar, baju ganti)", "Cek kesiapan groomsmen", "Reminder CPP istirahat cukup malam ini", "Konfirmasi waktu & titik jemput besok pagi"],
+    Persiapan: ["Perkenalan ke CPP & keluarga", "Cek mahar (jumlah & bentuk)", "Cek cincin nikah", "Cek seserahan simbolis", "Reminder CPP bawa cincin & mahar", "Reminder HP silent & alarm dimatikan saat acara", "Reminder sarapan dan minum air", "Reminder tarik napas, jangan terburu-buru saat ijab", "Reminder bawa baju & sepatu ganti dalam 1 tas", "Reminder bawa sepatu pantofel/selop sesuai attire", "Reminder bawa obat-obatan pribadi", "Pastikan semua rombongan siap", "Koordinasi waktu berangkat", "Update ke WO posisi CPP", "Pastikan sesi foto CPP & keluarga langsung setelah tiba di venue", "Briefing keluarga CPP soal alur barisan", "Briefing & trial pengalungan melati sampai duduk", "Pastikan keluarga CPP tidak mendekat gedung sebelum dipanggil", "Tandai pemegang mahar, cincin, dan seserahan simbolis", "Info seserahan dipangku dulu sebelum diserahkan", "Jelaskan prioritas kursi dalam gedung untuk keluarga inti, sesepuh, pemegang seserahan", "Brief CPP soal pengalungan melati, salam namaste ke ibu CPW, posisi duduk, alur ijab kabul", "Reminder CPP jawab ijab jelas, tempo pas, fokus ke penghulu, gerakan tidak terburu-buru", "Cek kondisi emosional CPP, bantu tenangkan jika gugup", "Pastikan hidrasi CPP terjaga sebelum masuk akad"],
+    Akad: ["Dampingi CPP ke meja akad", "Pastikan mahar siap di tempat", "Pastikan mic sudah on", "Monitor kelancaran ijab"],
+    Resepsi: ["Brief entrance resepsi", "Pastikan CPP siap (attire, posisi)", "Dampingi selama acara", "Ingatkan CPP jadwal sholat/istirahat sejenak jika perlu"],
+    Closing: ["Pastikan CPP sudah makan", "Pastikan CPP tidak kelelahan", "Pastikan semua barang aman", "Bantu CPP ganti pakaian pulang jika diperlukan"],
+  }},
+  { title: "Bride Assist", person: "Atha", items: {
+    "H-1": ["Konfirmasi jadwal makeup & hair besok pagi", "Cek kelengkapan gaun, veil, aksesoris sudah di venue/hotel", "Reminder CPW istirahat cukup, jangan begadang", "Konfirmasi kehadiran bridesmaids besok"],
+    Persiapan: ["Perkenalan ke CPW sebagai Bride Assist", "Konfirmasi henna", "Konfirmasi sepatu/heels", "Konfirmasi aksesoris lainnya", "Briefing jam kehadiran bridesmaids", "Reminder CPW wajib sarapan & minum air", "Reminder jangan begadang", "Reminder keep calm & enjoy moment", "Reminder senyum", "Siapkan baju & sepatu ganti dalam 1 tas", "Reminder bawa obat-obatan pribadi", "Tanya apa yang bisa WO lakukan agar CPW lebih nyaman", "Brief CPW soal timing masuk, alur entrance sampai duduk, prosesi doa pengantin, jangan terburu-buru untuk dokumentasi", "Brief bridesmaids soal timing masuk, alur entrance, tugas bridesmaids, jangan ajak CPW ngobrol saat ijab", "Koordinasi dengan bridesmaid", "Koordinasi dengan keluarga", "Siapkan emergency kit (peniti, double tape, tisu, bedak tabur)", "Cek jadwal touch-up makeup/hair selama acara"],
+    Akad: ["Cue masuk sesuai musik", "Rapikan gaun", "Rapikan veil", "Pastikan langkah stabil", "Standby di area tunggu", "Buat barikade dengan bridesmaid agar CPW fokus dengar khutbah", "Monitor emosi/nervous CPW", "Siap bantu jika ada kendala", "Siapkan tisu jika CPW berkeringat", "Usahakan CPW tidak menangis sebelum entrance", "Arahkan sungkeman", "Arahkan sesi foto", "Arahkan tukar cincin", "Temani proses foto couple hingga selesai"],
+    Resepsi: ["Brief entrance resepsi", "Dampingi CPW di pelaminan", "Reminder senyum ke tamu", "Reminder jaga posture", "Bantu atur gaun/train saat CPW berpindah posisi atau foto"],
+    Closing: ["Pastikan CPW sudah makan", "Pastikan CPW tidak kelelahan", "Bantu ganti attire jika perlu"],
+  }},
+  { title: "Bride Family Liaison", person: "Insani", items: {
+    "H-1": ["Konfirmasi kehadiran keluarga inti & besar besok", "Cross-check daftar VIP family dengan Leader", "Pastikan logistik saweran sudah siap", "Briefing terakhir ke keluarga soal jam kumpul"],
+    Persiapan: ["Koordinasi dengan keluarga CPW inti & besar", "Ambil logistik saweran, serahkan ke Event Coordinator", "Briefing & trial prosesi pengalungan dan penyambutan CPP", "Arahan keluarga besar berdiri kanan-kiri saat pengalungan", "Identifikasi keluarga inti", "Identifikasi VIP family jika ada", "Identifikasi saksi keluarga CPW", "Briefing sambutan keluarga CPW maksimal 5 menit", "Identifikasi PIC barang berharga dan catering", "Pastikan semua keluarga tahu rundown", "Pastikan semua tahu posisi masing-masing", "Koordinasi dengan Bride Assist", "Koordinasi dengan Leader WO", "Catat kontak darurat keluarga inti"],
+    Akad: ["Arahkan keluarga ke posisi masing-masing", "Pastikan wali siap", "Pastikan saksi & sambutan siap", "Koordinasi jika ada perubahan mendadak", "Standby tisu untuk keluarga inti saat sungkeman", "Standby kebutuhan keluarga inti", "Ambil dan serahkan bingkisan untuk pengisi khutbah", "Kumpulkan keluarga sesuai urutan sesi foto", "Pastikan tidak ada yang terlewat sesi foto", "Bantu percepat flow foto"],
+    Resepsi: ["Pastikan keluarga siap entrance", "Pastikan keluarga tahu posisi di pelaminan", "Handle keluarga yang bingung", "Handle pergerakan naik/turun pelaminan", "Koordinasi keluarga untuk foto dengan tamu VIP", "Koordinasi keluarga bergantian di pelaminan"],
+    Closing: ["Kumpulkan keluarga inti", "Pastikan barang berharga sudah aman", "Pastikan tidak ada yang tertinggal", "Koordinasi dengan PIC barang berharga", "Koordinasi dengan Leader WO"],
+  }},
+  { title: "Event Coordinator", person: "Fathya", items: {
+    "H-1": ["Konfirmasi kehadiran MC, penghulu, pengisi acara besok", "Cross-check ulang rundown detail dengan Leader", "Cek kesiapan mic & sound dengan vendor", "Siapkan cadangan skrip MC"],
+    Persiapan: ["Perkenalan dan reminder jam kehadiran MC, khutbah, penghulu", "Cek mic & sound system", "Cek rundown detail", "Konfirmasi ulang durasi tiap sesi dengan MC"],
+    Akad: ["Kontrol timing acara", "Cue MC setiap sesi", "Kontrol flow acara", "Koordinasi dengan leader terkait timing acara", "Catat realisasi waktu", "Siapkan logistik saweran"],
+    Resepsi: ["Kontrol timing acara", "Cue entrance, games, bouquet", "Jaga alur tidak mundur", "Siapkan hand bouquet untuk lempar bouquet", "Siapkan hadiah-hadiah", "Siapkan skrip cadangan MC untuk kondisi darurat"],
+    Closing: ["Pastikan closing berjalan rapi", "Rekap realisasi waktu vs rundown untuk evaluasi"],
+  }},
+  { title: "F&B Coordinator & Crowd Control", person: "Aisyah", items: {
+    "H-1": ["Konfirmasi jumlah porsi final dengan catering", "Cross-check menu dengan permintaan alergi/pantangan", "Cek jadwal delivery makanan besok"],
+    Persiapan: ["Cek snack & coffee break", "Showing & tasting coffee break dengan keluarga", "Cek persiapan makanan resepsi", "Cek daftar tamu dengan alergi/pantangan makanan jika ada info dari keluarga"],
+    Akad: ["Pastikan snack siap", "Monitor persiapan dan distribusi lunch box vendor"],
+    Resepsi: ["Kontrol refill makanan", "Atur flow tamu makan", "Siapkan makanan untuk pengantin dan keluarga di stage maupun table", "Briefing singkat ke tim waiters soal prioritas area"],
+    Closing: ["Serahkan sisa makanan ke keluarga dan catat di berita acara"],
+  }},
+  { title: "Documentation & Sound Coordinator", person: "Davin", items: {
+    "H-1": ["Cross-check peralatan (kamera, mic, baterai, memory card)", "Konfirmasi playlist & backsound final", "Briefing tim dokumentasi soal rundown foto"],
+    Persiapan: ["Cek all mic & sound system", "Cek playlist & backsound", "Koordinasi rundown foto", "Brief tim dokumentasi", "Cek baterai cadangan dan kapasitas memory card/storage"],
+    Akad: ["Siapkan 2 mic di meja akad", "Play backsound sesuai rundown", "Handle musik entrance CPW", "Handle foto akad", "Arahkan sesi foto keluarga"],
+    Resepsi: ["Handle playlist music", "Pause saat sholat", "Koordinasi foto pelaminan", "Support sesi foto tamu", "Koordinasi sesi live streaming jika ada"],
+    Closing: ["Pastikan semua momen tercover", "Shutdown equipment"],
+  }},
+  { title: "Gift & Items Coordinator", person: "Nida", items: {
+    "H-1": ["Cek stok souvenir sudah sesuai jumlah tamu", "Siapkan gentong & logistik", "Konfirmasi lokasi penyimpanan kado & amplop besok"],
+    Persiapan: ["Siapkan gentong & logistik", "Koordinasi dengan keluarga"],
+    Akad: ["Kunci gentong uang sebelum 07.00 WIB", "Hitung tamu akad (counter)", "Pastikan serah terima seserahan lancar", "Handle mahar, cincin & buku nikah selama sesi foto", "Serahkan mahar dan buku nikah ke PIC keluarga", "Drop seserahan ke mobil setelah selesai foto (dibantu keluarga)"],
+    Resepsi: ["Brief penerima tamu", "Cek jumlah souvenir", "Jaga kado & amplop", "Monitor area penerimaan tamu", "Kontrol distribusi souvenir", "Siapkan buku tamu dan pastikan terisi rapi"],
+    Closing: ["Serah terima ke keluarga", "Dokumentasi berita acara"],
+  }},
+  { title: "Stopper In", person: "Nida, Insani, Fathya", items: {
+    "H-1": [],
+    Persiapan: ["Briefing posisi & jalur masuk tamu sebelum resepsi dimulai"],
+    Akad: [],
+    Resepsi: ["Arahkan tamu masuk", "Prioritaskan tamu VIP", "Kontrol antrian pelaminan", "Koordinasi dengan stopper out"],
+    Closing: [],
+  }},
+  { title: "Stopper Out", person: "Atha, Amanda", items: {
+    "H-1": [],
+    Persiapan: [],
+    Akad: [],
+    Resepsi: ["Arahkan tamu keluar", "Hindari penumpukan, arahkan ke stall jika buffet penuh", "Kontrol area buffet", "Bantu tamu yang kesulitan turun dari pelaminan"],
+    Closing: [],
+  }},
+  { title: "PIC Wedding Tart", person: "Ami", items: {
+    "H-1": ["Cek kondisi kue jika sudah delivered di H-1", "Konfirmasi jadwal delivery kue ke venue", "Cross-check logistik alat potong"],
+    Persiapan: ["Cek kondisi kue (bentuk, posisi, keamanan)", "Pastikan meja & display kue siap sebelum prosesi akad", "Cek logistik pisau kue", "Cek logistik gelas (2)", "Cek logistik server/spatula", "Cek logistik thinwall untuk spare sisa kue (simpan di belakang)", "Cek logistik sendok/garpu kecil", "Cek logistik tisu/lap"],
+    Akad: ["Standby di area wedding tart", "Pastikan kue tidak tersentuh tamu", "Koordinasi dengan dekor & catering soal posisi kue", "Standby sebelum sesi potong kue dimulai", "Siapkan semua alat potong", "Bantu positioning kue jika diperlukan", "Setelah prosesi amankan kue kembali ke meja", "Jaga kue tetap aman sampai waktu pemotongan lanjut (sekitar 12.00)", "Monitor kondisi kue (tidak rusak/geser/kena tamu)"],
+    Resepsi: ["Potong kue per slice", "Bagi kue 50:50 (CPP & CPW)", "Masukkan ke thinwall/wadah", "Koordinasi dengan PIC catering/keluarga"],
+    Closing: ["Pastikan seluruh kue sudah terbagi", "Bersihkan area wedding tart", "Rapikan alat & logistik", "Pastikan tidak ada sisa berantakan"],
+  }},
+  { title: "PIC VIP", person: "", items: {
+    "H-1": ["Finalisasi daftar tamu VIP", "Konfirmasi kebutuhan khusus VIP (kursi, parkir, dsb) ke venue", "Briefing tim soal protokol escort"],
+    Persiapan: ["Identifikasi daftar tamu VIP beserta signifikansinya (pejabat, tokoh, sesepuh)", "Koordinasi tempat duduk/parkir khusus VIP dengan venue", "Briefing protokol escort ke tim", "Siapkan welcome kit/name tag VIP jika ada", "Koordinasi dengan Bride Family Liaison soal VIP family"],
+    Akad: ["Standby di titik penjemputan/lobby untuk VIP", "Escort VIP dari kendaraan ke venue", "Pastikan VIP diarahkan ke kursi/area khusus", "Flagging ke tim dokumentasi untuk framing foto VIP", "Koordinasi dengan Leader jika ada VIP datang mendadak di luar jadwal"],
+    Resepsi: ["Dampingi VIP menuju pelaminan sesuai giliran", "Koordinasi dengan Stopper In/Out agar VIP tidak antre", "Pastikan VIP mendapat hidangan prioritas", "Standby untuk kebutuhan khusus VIP (kursi tambahan, penerjemah, dsb)"],
+    Closing: ["Escort VIP saat pulang", "Pastikan VIP menerima souvenir/oleh-oleh khusus jika ada", "Sampaikan ucapan terima kasih atas nama pengantin/keluarga"],
+  }},
+];
+
+function buildDefaultRoles() {
+  return TEMPLATE.map((r, i) => ({
+    id: `r-${Date.now()}-${i}`,
+    title: r.title,
+    person: r.person,
+    items: { "H-1": [...(r.items["H-1"] || [])], Persiapan: [...r.items.Persiapan], Akad: [...r.items.Akad], Resepsi: [...r.items.Resepsi], Closing: [...r.items.Closing] },
+  }));
+}
+function emptyItems() { return { "H-1": [], Persiapan: [], Akad: [], Resepsi: [], Closing: [] }; }
+function roleLabel(role) { return role.person ? `${role.title} — ${role.person}` : role.title; }
+
+function progressPct(role, progress) {
+  let total = 0, done = 0;
+  PHASES.forEach((phase) => {
+    (role.items[phase] || []).forEach((text) => {
+      total += 1;
+      if (progress && progress[`${phase}|||${text}`]) done += 1;
+    });
+  });
+  return { total, done, pct: total === 0 ? 0 : Math.round((done / total) * 100) };
+}
+
+function TapeBar({ pct, height = 10 }) {
+  const color = pct >= 100 ? C.green : pct >= 50 ? C.amber : C.red;
+  return (
+    <div style={{ height, width: "100%", border: `1px solid ${C.lineStrong}`, position: "relative", overflow: "hidden",
+      background: `repeating-linear-gradient(135deg,${C.line},${C.line} 4px,#EFE9DA 4px,#EFE9DA 8px)` }}>
+      <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${pct}%`, background: color, transition: "width 300ms ease" }} />
+    </div>
+  );
+}
+
+function Header({ eventName, roleName, title, onBack }) {
+  return (
+    <div style={{ marginBottom: 20 }}>
+      {onBack && (
+        <button
+          onClick={onBack}
+          style={{
+            background: "none",
+            border: "none",
+            color: C.muted,
+            fontSize: 13,
+            fontFamily: "'IBM Plex Mono', monospace",
+            cursor: "pointer",
+            padding: 0,
+            marginBottom: 14
+          }}
+        >
+          ← KEMBALI
+        </button>
+      )}
+
+      <div
+        style={{
+          fontFamily: "'IBM Plex Mono', monospace",
+          fontSize: 11,
+          letterSpacing: "0.12em",
+          color: C.amber,
+          marginBottom: 4
+        }}
+      >
+        {eventName}
+      </div>
+
+      <div
+        style={{
+          fontFamily: "'IBM Plex Mono', monospace",
+          fontSize: 12,
+          fontWeight: 700,
+          color: C.ink,
+          marginBottom: 4
+        }}
+      >
+        {roleName}
+      </div>
+
+      <h1
+        style={{
+          fontFamily: "'Bebas Neue', sans-serif",
+          fontSize: 34,
+          letterSpacing: "0.02em",
+          color: C.ink,
+          lineHeight: 1
+        }}
+      >
+        {title}
+      </h1>
+    </div>
+  );
+}
+
+function Btn({ children, onClick, variant = "primary", style = {} }) {
+  const base = { fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, letterSpacing: "0.06em", padding: "10px 16px",
+    border: `1px solid ${C.ink}`, cursor: "pointer" };
+  const variants = { primary: { background: C.ink, color: C.paper }, secondary: { background: "transparent", color: C.ink },
+    ghost: { background: "transparent", color: C.muted, border: "1px solid transparent" } };
+  return <button onClick={onClick} style={{ ...base, ...variants[variant], ...style }}>{children}</button>;
+}
+
+function PinGate({ eventName, onSubmit, onBack, error }) {
+  const [val, setVal] = useState("");
+  return (
+    <div>
+      <Header eyebrow={eventName} title="Masukkan PIN" onBack={onBack} />
+      <input
+        value={val}
+        onChange={(e) => setVal(e.target.value)}
+        onKeyDown={(e) => e.key === "Enter" && onSubmit(val)}
+        type="password"
+        inputMode="numeric"
+        placeholder="PIN"
+        autoFocus
+        style={{ width: "100%", padding: 12, border: `1px solid ${C.lineStrong}`, background: C.card, fontSize: 16, marginBottom: 10, letterSpacing: "0.3em" }}
+      />
+      {error && <div style={{ color: C.red, fontSize: 12, marginBottom: 10, fontFamily: "'IBM Plex Mono', monospace" }}>PIN salah, coba lagi.</div>}
+      <Btn onClick={() => onSubmit(val)}>MASUK</Btn>
+    </div>
+  );
+}
+
+   const Shell = ({ children, wide }) => (
+    <div style={{ 
+     background: C.paper, 
+     minHeight: "100vh", 
+     padding: 24, 
+     maxWidth: wide ? 760 : 480, 
+     margin: "0 auto" 
+    }}>
+     
+    <img
+      src="logo.png"
+      alt="Sefitrah"
+      style={{
+        width: 120,
+        display: "block",
+        margin: "0 auto 32px"
+      }}
+    />
+     
+     {children}
+    </div>
+  );
+ 
+function App() {
+  const [screen, setScreen] = useState("home");
+  const [eventsList, setEventsList] = useState([]);
+  const [eventId, setEventId] = useState(null);
+  const [live, setLive] = useState(null);
+  const [roleId, setRoleId] = useState(null);
+  const [newEventName, setNewEventName] = useState("");
+  const [newTeamPin, setNewTeamPin] = useState("");
+  const [newLeaderPin, setNewLeaderPin] = useState("");
+  const [pinError, setPinError] = useState(false);
+  const [pendingLevel, setPendingLevel] = useState(null); // 'team' | 'leader'
+  const [pendingTarget, setPendingTarget] = useState(null);
+  const [verifiedTeam, setVerifiedTeam] = useState(null); // eventId currently unlocked at team level
+  const [verifiedLeader, setVerifiedLeader] = useState(null); // eventId currently unlocked at leader level
+
+  useEffect(() => {
+    const unsub = db.collection("events").onSnapshot((snap) => {
+      setEventsList(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+    });
+    return unsub;
+  }, []);
+
+  useEffect(() => {
+    if (!eventId) return;
+    const unsub = db.collection("events").doc(eventId).onSnapshot((doc) => {
+      setLive(doc.data() || null);
+    });
+    return unsub;
+  }, [eventId]);
+
+  const ref = () => db.collection("events").doc(eventId);
+
+  const createEvent = () => {
+    if (!newEventName.trim() || !newTeamPin.trim() || !newLeaderPin.trim()) return;
+    const newRef = db.collection("events").doc();
+    newRef.set({ name: newEventName.trim(), eventPin: newTeamPin.trim(), leaderPin: newLeaderPin.trim(), roles: buildDefaultRoles(), progress: {} });
+    setNewEventName(""); setNewTeamPin(""); setNewLeaderPin("");
+    setEventId(newRef.id);
+    setVerifiedLeader(newRef.id);
+    setScreen("lead-setup");
+  };
+
+  const goPinGate = (id, level, target) => {
+    setEventId(id);
+    setPendingLevel(level);
+    setPendingTarget(target);
+    setPinError(false);
+    setScreen("pin-gate");
+  };
+
+  const submitPin = (val) => {
+    if (!live) return;
+    const correct = pendingLevel === "team" ? live.eventPin : live.leaderPin;
+    if (val === correct) {
+      if (pendingLevel === "team") setVerifiedTeam(eventId);
+      else setVerifiedLeader(eventId);
+      setPinError(false);
+      setScreen(pendingTarget);
+    } else {
+      setPinError(true);
+    }
+  };
+
+  const addRole = () => {
+    const newRoles = [...(live.roles || []), { id: `r-${Date.now()}`, title: "Role baru", person: "", items: emptyItems() }];
+    ref().update({ roles: newRoles });
+  };
+  const updateRole = (rId, patch) => {
+    const newRoles = live.roles.map((r) => (r.id === rId ? { ...r, ...patch } : r));
+    ref().update({ roles: newRoles });
+  };
+  const removeRole = (rId) => {
+    ref().update({ roles: live.roles.filter((r) => r.id !== rId) });
+  };
+  const toggleItem = (phase, text) => {
+    const key = `${phase}|||${text}`;
+    const current = !!(live.progress && live.progress[roleId] && live.progress[roleId][key]);
+    ref().update({ [`progress.${roleId}.${key}`]: !current });
+  };
+
+  const requireLeader = (target) => {
+    if (verifiedLeader === eventId) setScreen(target);
+    else goPinGate(eventId, "leader", target);
+  };
+
+
+
+  if (screen === "home") {
+    return (
+      <Shell>
+        <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, letterSpacing: "0.12em", color: C.amber, marginBottom: 6 }}>RUN OF SHOW — LIVE CHECKLIST</div>
+        <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 40, color: C.ink, marginBottom: 24 }}>Sefitrah D-Day Checklist</h1>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <button onClick={() => setScreen("lead-events")} style={{ textAlign: "left", background: C.card, border: `1px solid ${C.lineStrong}`, padding: 18, cursor: "pointer" }}>
+            <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 20, color: C.ink }}>SAYA LEAD</div>
+            <div style={{ fontSize: 13, color: C.muted }}>Buat event, edit jobdesk tiap role, pantau dashboard live</div>
+          </button>
+          <button onClick={() => setScreen("crew-events")} style={{ textAlign: "left", background: C.card, border: `1px solid ${C.lineStrong}`, padding: 18, cursor: "pointer" }}>
+            <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 20, color: C.ink }}>SAYA CREW</div>
+            <div style={{ fontSize: 13, color: C.muted }}>Pilih role kamu, ceklis jobdesk per fase</div>
+          </button>
+        </div>
+      </Shell>
+    );
+  }
+
+  if (screen === "lead-events") {
+    return (
+      <Shell>
+        <Header eyebrow="LEAD" title="Pilih event" onBack={() => setScreen("home")} />
+        <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 20 }}>
+          <input value={newEventName} onChange={(e) => setNewEventName(e.target.value)} placeholder="Nama event, mis. Nikahan Dinda & Raka"
+            style={{ padding: 10, border: `1px solid ${C.lineStrong}`, background: C.card, fontSize: 14 }} />
+          <div style={{ display: "flex", gap: 8 }}>
+            <input value={newTeamPin} onChange={(e) => setNewTeamPin(e.target.value)} placeholder="PIN Tim (crew)"
+              style={{ flex: 1, padding: 10, border: `1px solid ${C.lineStrong}`, background: C.card, fontSize: 14 }} />
+            <input value={newLeaderPin} onChange={(e) => setNewLeaderPin(e.target.value)} placeholder="PIN Leader"
+              style={{ flex: 1, padding: 10, border: `1px solid ${C.lineStrong}`, background: C.card, fontSize: 14 }} />
+          </div>
+          <Btn onClick={createEvent}>+ BUAT EVENT (isi template otomatis)</Btn>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {eventsList.length === 0 && <div style={{ color: C.muted, fontSize: 13 }}>Belum ada event.</div>}
+          {eventsList.map((ev) => (
+            <div key={ev.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: C.card, border: `1px solid ${C.line}`, padding: "12px 14px" }}>
+              <span style={{ fontSize: 14, color: C.ink }}>{ev.name}</span>
+              <div style={{ display: "flex", gap: 8 }}>
+                <Btn variant="secondary" style={{ fontSize: 11, padding: "6px 10px" }} onClick={() => { setEventId(ev.id); requireLeader("lead-setup"); }}>SETUP</Btn>
+                <Btn style={{ fontSize: 11, padding: "6px 10px" }} onClick={() => { setEventId(ev.id); requireLeader("lead-dashboard"); }}>DASHBOARD</Btn>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Shell>
+    );
+  }
+
+  if (screen === "crew-events") {
+    return (
+      <Shell>
+        <Header eyebrow="CREW" title="Pilih event" onBack={() => setScreen("home")} />
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {eventsList.length === 0 && <div style={{ color: C.muted, fontSize: 13 }}>Belum ada event.</div>}
+          {eventsList.map((ev) => (
+            <div key={ev.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: C.card, border: `1px solid ${C.line}`, padding: "12px 14px" }}>
+              <span style={{ fontSize: 14, color: C.ink }}>{ev.name}</span>
+              <Btn style={{ fontSize: 11, padding: "6px 10px" }} onClick={() => goPinGate(ev.id, "team", "crew-role")}>PILIH</Btn>
+            </div>
+          ))}
+        </div>
+      </Shell>
+    );
+  }
+
+  if (screen === "pin-gate") {
+    return (
+      <Shell>
+        <PinGate
+          eventName={live ? live.name : "..."}
+          error={pinError}
+          onSubmit={submitPin}
+          onBack={() => setScreen(pendingLevel === "team" ? "crew-events" : "lead-events")}
+        />
+      </Shell>
+    );
+  }
+
+  if (!live) return <Shell><div style={{ color: C.muted, fontSize: 13 }}>Memuat...</div></Shell>;
+
+  if (screen === "lead-setup") {
+    return (
+      <Shell wide>
+        <Header eyebrow={`EVENT — ${live.name}`} title="Setup jobdesk" onBack={() => setScreen("lead-events")} />
+        <div style={{ marginBottom: 16 }}>
+          <Btn onClick={() => setScreen("lead-dashboard")}>DASHBOARD →</Btn>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          {(live.roles || []).map((role) => <RoleEditor key={role.id} role={role} onUpdate={(patch) => updateRole(role.id, patch)} onRemove={() => removeRole(role.id)} />)}
+        </div>
+        <div style={{ marginTop: 16 }}><Btn variant="secondary" onClick={addRole}>+ TAMBAH ROLE</Btn></div>
+      </Shell>
+    );
+  }
+
+  if (screen === "crew-role") {
+    return (
+      <Shell>
+        <Header eyebrow={live.name} title="Kamu siapa?" onBack={() => setScreen("crew-events")} />
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {(live.roles || []).length === 0 && <div style={{ color: C.muted, fontSize: 13 }}>Role belum disetup oleh lead.</div>}
+          {(live.roles || []).map((role) => (
+            <button key={role.id} onClick={() => { setRoleId(role.id); setScreen("crew-checklist"); }}
+              style={{ textAlign: "left", background: C.card, border: `1px solid ${C.line}`, padding: 14, cursor: "pointer" }}>
+              <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 20, color: C.ink }}>{role.title}</div>
+              {role.person && <div style={{ fontSize: 12, color: C.muted, fontFamily: "'IBM Plex Mono', monospace" }}>{role.person}</div>}
+            </button>
+          ))}
+        </div>
+      </Shell>
+    );
+  }
+
+  if (screen === "crew-checklist") {
+    const role = (live.roles || []).find((r) => r.id === roleId);
+    if (!role) return <Shell><div>Role tidak ditemukan.</div></Shell>;
+    const progress = (live.progress && live.progress[roleId]) || {};
+    const stats = progressPct(role, progress);
+    return (
+      <Shell wide>
+        <Header
+          eventName={live.name}
+          roleName={roleLabel(role)}
+          title="Checklist tugas"
+          onBack={() => setScreen("crew-role")}
+        />
+        <div style={{ marginBottom: 20 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, fontFamily: "'IBM Plex Mono', monospace", color: C.muted, marginBottom: 4 }}>
+            <span>PROGRESS</span><span>{stats.done}/{stats.total} — {stats.pct}%</span>
+          </div>
+          <TapeBar pct={stats.pct} height={14} />
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+          {PHASES.map((phase) => {
+            const items = role.items[phase] || [];
+            if (items.length === 0) return null;
+            return (
+              <div key={phase}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                  <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, background: C.ink, color: C.paper, padding: "3px 8px" }}>{PHASE_CODE[phase]}</span>
+                  <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 20, color: C.ink }}>{phase}</span>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 6, paddingLeft: 4, borderLeft: `2px solid ${C.line}` }}>
+                  {items.map((text) => {
+                    const checked = !!progress[`${phase}|||${text}`];
+                    return (
+                      <button key={text} onClick={() => toggleItem(phase, text)}
+                        style={{ display: "flex", alignItems: "center", gap: 10, textAlign: "left", marginLeft: 10, cursor: "pointer",
+                          background: checked ? C.greenBg : C.card, border: `1px solid ${checked ? C.green : C.line}`, padding: "10px 12px" }}>
+                        <span style={{ width: 18, height: 18, border: `1.5px solid ${checked ? C.green : C.lineStrong}`, background: checked ? C.green : "transparent",
+                          display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, color: C.card, fontSize: 12 }}>{checked ? "✓" : ""}</span>
+                        <span style={{ fontSize: 14, color: checked ? C.green : C.ink, textDecoration: checked ? "line-through" : "none" }}>{text}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </Shell>
+    );
+  }
+
+  if (screen === "lead-dashboard") {
+    const rolesWithStats = (live.roles || []).map((r) => ({ role: r, stats: progressPct(r, (live.progress && live.progress[r.id]) || {}) })).sort((a, b) => a.stats.pct - b.stats.pct);
+    const overallTotal = rolesWithStats.reduce((s, r) => s + r.stats.total, 0);
+    const overallDone = rolesWithStats.reduce((s, r) => s + r.stats.done, 0);
+    const overallPct = overallTotal === 0 ? 0 : Math.round((overallDone / overallTotal) * 100);
+    return (
+      <Shell wide>
+        <Header eyebrow={live.name} title="Dashboard lead" onBack={() => setScreen("lead-events")} />
+        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+          <div style={{ fontSize: 12, fontFamily: "'IBM Plex Mono', monospace", color: C.muted }}>SEMUA ROLE — {overallDone}/{overallTotal} ITEM ({overallPct}%)</div>
+          <Btn variant="secondary" style={{ fontSize: 11, padding: "6px 10px" }} onClick={() => setScreen("lead-setup")}>EDIT SETUP</Btn>
+        </div>
+        <div style={{ marginBottom: 22 }}><TapeBar pct={overallPct} height={14} /></div>
+        <div style={{ fontSize: 11, fontFamily: "'IBM Plex Mono', monospace", color: C.muted, marginBottom: 10 }}>DIURUTKAN DARI PALING TERTINGGAL — LIVE</div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          {rolesWithStats.length === 0 && <div style={{ color: C.muted, fontSize: 13 }}>Belum ada role.</div>}
+          {rolesWithStats.map(({ role, stats }) => <RoleCard key={role.id} role={role} stats={stats} progress={(live.progress && live.progress[role.id]) || {}} />)}
+        </div>
+      </Shell>
+    );
+  }
+
+  return <Shell><div>...</div></Shell>;
+}
+
+function RoleEditor({ role, onUpdate, onRemove }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <div style={{ background: C.card, border: `1px solid ${C.line}` }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: 12, borderBottom: open ? `1px solid ${C.line}` : "none" }}>
+        <button onClick={() => setOpen(!open)} style={{ background: "none", border: "none", cursor: "pointer" }}>{open ? "▾" : "▸"}</button>
+        <input defaultValue={role.title} onBlur={(e) => onUpdate({ title: e.target.value })} placeholder="Jabatan / role"
+          style={{ flex: 1, fontFamily: "'Bebas Neue', sans-serif", fontSize: 20, border: "none", background: "transparent", color: C.ink, padding: 4 }} />
+        <input defaultValue={role.person} onBlur={(e) => onUpdate({ person: e.target.value })} placeholder="Nama petugas"
+          style={{ width: 140, fontSize: 13, border: `1px solid ${C.line}`, background: C.paper, color: C.ink, padding: "6px 8px" }} />
+        <button onClick={onRemove} style={{ background: "none", border: "none", cursor: "pointer", color: C.red }}>✕</button>
+      </div>
+      {open && (
+        <div style={{ padding: 12, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+          {PHASES.map((phase) => (
+            <div key={phase}>
+              <div style={{ fontSize: 11, fontFamily: "'IBM Plex Mono', monospace", color: C.amber, marginBottom: 4 }}>{PHASE_CODE[phase]} — {phase}</div>
+              <textarea defaultValue={(role.items[phase] || []).join("\n")}
+                onBlur={(e) => onUpdate({ items: { ...role.items, [phase]: e.target.value.split("\n").map((s) => s.trim()).filter(Boolean) } })}
+                placeholder="1 tugas per baris" rows={4} style={{ width: "100%", border: `1px solid ${C.line}`, padding: 8, fontSize: 13, resize: "vertical", background: C.paper }} />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function RoleCard({ role, stats, progress }) {
+  const [open, setOpen] = useState(false);
+  const color = stats.pct >= 100 ? C.green : stats.pct >= 50 ? C.amber : C.red;
+  const bg = stats.pct >= 100 ? C.greenBg : stats.pct >= 50 ? C.amberBg : C.redBg;
+  return (
+    <div style={{ background: C.card, border: `1px solid ${C.line}` }}>
+      <button onClick={() => setOpen(!open)} style={{ width: "100%", display: "flex", justifyContent: "space-between", padding: 12, background: "none", border: "none", cursor: "pointer" }}>
+        <span style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 18, color: C.ink }}>{stats.pct < 50 ? "⚠ " : ""}{roleLabelInline(role)}</span>
+        <span style={{ fontSize: 12, fontFamily: "'IBM Plex Mono', monospace", color, background: bg, padding: "2px 8px" }}>{stats.done}/{stats.total} · {stats.pct}%</span>
+      </button>
+      <div style={{ padding: "0 12px 4px" }}><TapeBar pct={stats.pct} height={6} /></div>
+      {open && (
+        <div style={{ padding: 12, display: "flex", flexDirection: "column", gap: 10 }}>
+          {PHASES.map((phase) => {
+            const items = role.items[phase] || [];
+            if (items.length === 0) return null;
+            return (
+              <div key={phase}>
+                <div style={{ fontSize: 10, fontFamily: "'IBM Plex Mono', monospace", color: C.muted, marginBottom: 4 }}>{PHASE_CODE[phase]}</div>
+                {items.map((text) => {
+                  const checked = !!progress[`${phase}|||${text}`];
+                  return (
+                    <div key={text} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
+                      <span style={{ width: 12, height: 12, border: `1px solid ${checked ? C.green : C.lineStrong}`, background: checked ? C.green : "transparent", flexShrink: 0 }} />
+                      <span style={{ color: checked ? C.green : C.ink, textDecoration: checked ? "line-through" : "none" }}>{text}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+function roleLabelInline(role) { return role.person ? `${role.title} — ${role.person}` : role.title; }
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
