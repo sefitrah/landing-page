@@ -1,0 +1,291 @@
+
+<div id="safar-packing">
+<style>
+#safar-packing {
+  --ink:#34433d; --muted:#82918a; --green:#547d68;
+  --mint:#e8f2eb; --cream:#faf7ef; --orange:#f3c98b;
+  --line:#e8e9df;
+  font-family:inherit; color:var(--ink);
+}
+#safar-packing * {box-sizing:border-box}
+#safar-packing .hero {
+  background:linear-gradient(135deg,#e8f2eb,#f8eedc);
+  padding:28px 24px;border-radius:20px;margin-bottom:22px;
+}
+#safar-packing .eyebrow {
+  font-size:11px;letter-spacing:2px;font-weight:700;
+  color:var(--green);text-transform:uppercase;
+}
+#safar-packing h2 {font-size:26px;margin:9px 0 6px}
+#safar-packing p {line-height:1.6;margin:5px 0}
+#safar-packing .muted {color:var(--muted);font-size:13px}
+#safar-packing .stats {
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:9px;margin-top:20px;
+}
+#safar-packing .stat {
+  background:#ffffffa8;border-radius:12px;padding:12px;
+}
+#safar-packing .stat strong {font-size:22px;display:block}
+#safar-packing .progress {
+  height:8px;background:#e8e9df;border-radius:20px;
+  overflow:hidden;margin:10px 0;
+}
+#safar-packing .progress span {
+  display:block;height:100%;width:0;background:var(--green);
+  border-radius:20px;transition:width .2s;
+}
+#safar-packing .section {margin:24px 0}
+#safar-packing .section-head {
+  display:flex;justify-content:space-between;
+  align-items:center;gap:10px;margin-bottom:12px;
+}
+#safar-packing h3 {font-size:19px;margin:0}
+#safar-packing .count {
+  background:var(--mint);color:var(--green);
+  border-radius:20px;padding:5px 10px;font-size:11px;
+  font-weight:700;white-space:nowrap;
+}
+#safar-packing .category {
+  border:1px solid var(--line);border-radius:14px;
+  overflow:hidden;margin:11px 0;
+}
+#safar-packing .cat-head {
+  background:var(--cream);padding:11px 14px;
+  font-size:12px;font-weight:750;letter-spacing:.4px;
+}
+#safar-packing .item {
+  display:flex;align-items:center;gap:11px;
+  padding:11px 14px;border-top:1px solid var(--line);
+  font-size:13px;cursor:pointer;line-height:1.4;
+}
+#safar-packing .item input {
+  width:17px;height:17px;accent-color:var(--green);
+  flex-shrink:0;cursor:pointer;
+}
+#safar-packing .item:has(input:checked) .name {
+  text-decoration:line-through;color:#9aa69e;
+}
+#safar-packing .qty {
+  margin-left:auto;color:var(--muted);font-size:11px;
+  white-space:nowrap;
+}
+#safar-packing .note {
+  background:#fff5e6;border-radius:12px;padding:14px;
+  font-size:12px;line-height:1.6;margin:14px 0;
+}
+#safar-packing .group-grid {
+  display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
+}
+#safar-packing .person {
+  border:1px solid var(--line);border-radius:14px;padding:15px;
+}
+#safar-packing .person b {font-size:13px}
+#safar-packing .person p {font-size:12px;color:var(--muted)}
+#safar-packing .reset {
+  border:1px solid var(--line);background:white;
+  border-radius:9px;padding:9px 13px;color:var(--ink);
+  cursor:pointer;font-size:12px;
+}
+#safar-packing .footer {
+  background:var(--mint);border-radius:14px;padding:17px;
+  font-size:12px;line-height:1.7;
+}
+@media(max-width:480px) {
+  #safar-packing .group-grid {grid-template-columns:1fr}
+  #safar-packing h2 {font-size:23px}
+}
+</style>
+
+<div class="hero">
+  <div class="eyebrow">SAFAR BERKAH P2 · JANUARY 2027</div>
+  <h2>Ready, Set, Safar! ✈️</h2>
+  <p>One journey, six hearts, countless memories.</p>
+  <p class="muted">Packing checklist · 22–28 January 2027</p>
+  <div class="stats">
+    <div class="stat"><strong id="total">0</strong><span class="muted">Total items</span></div>
+    <div class="stat"><strong id="checked">0</strong><span class="muted">Ready ✓</span></div>
+    <div class="stat"><strong id="percent">0%</strong><span class="muted">Completed</span></div>
+  </div>
+  <div class="progress"><span id="bar"></span></div>
+  <p class="muted" id="status">Let's get packing!</p>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <h3>🎒 Personal Essentials</h3>
+    <span class="count" id="personal-count">0/0</span>
+  </div>
+  <p class="muted">Barang yang wajib disiapkan oleh masing-masing peserta.</p>
+
+  <div class="category">
+    <div class="cat-head">📑 DOCUMENTS & MONEY</div>
+    <label class="item"><input type="checkbox"><span class="name">Paspor (minimal 6 bulan masa berlaku)</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Salinan paspor digital / fisik</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Tiket pesawat, bus & bukti penginapan</span></label>
+    <label class="item"><input type="checkbox"><span class="name">SG Arrival Card & MDAC</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Kartu debit internasional</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Uang tunai SGD & MYR</span></label>
+  </div>
+
+  <div class="category">
+    <div class="cat-head">📱 GADGET & ELECTRONICS</div>
+    <label class="item"><input type="checkbox"><span class="name">Handphone & charger</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Power bank (dibawa ke kabin)</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Adaptor colokan tipe G</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Earphone</span></label>
+    <label class="item"><input type="checkbox"><span class="name">eSIM Digitravel</span></label>
+  </div>
+
+  <div class="category">
+    <div class="cat-head">👚 CLOTHING & FOOTWEAR</div>
+    <label class="item"><input type="checkbox"><span class="name">Baju harian (sesuai itinerary)</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Pakaian tidur</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Pakaian dalam & kaus kaki</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Jilbab, inner & perlengkapan pribadi</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Baju sopan untuk masjid & Batu Caves</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Jaket / outer hangat</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Sepatu nyaman untuk walking</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Sandal</span></label>
+  </div>
+
+  <div class="category">
+    <div class="cat-head">🧴 PERSONAL CARE</div>
+    <label class="item"><input type="checkbox"><span class="name">Sikat & pasta gigi</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Sabun, sampo & handuk</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Skincare & sunscreen</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Tisu kering & tisu basah</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Botol minum reusable</span></label>
+  </div>
+
+  <div class="category">
+    <div class="cat-head">💊 HEALTH & TRAVEL COMFORT</div>
+    <label class="item"><input type="checkbox"><span class="name">Obat pribadi & vitamin</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Masker & plester luka</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Obat mabuk perjalanan jika perlu</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Bantal leher untuk bus malam</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Eye mask & earplug</span></label>
+  </div>
+
+  <div class="category">
+    <div class="cat-head">👜 OTHER ESSENTIALS</div>
+    <label class="item"><input type="checkbox"><span class="name">Daypack / tas kecil</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Payung lipat / jas hujan</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Kantong baju kotor</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Ziplock pribadi</span></label>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <h3>🧺 Group Essentials</h3>
+    <span class="count" id="group-count">0/0</span>
+  </div>
+  <p class="muted">Barang bersama. Koordinasikan agar tidak double membawa.</p>
+  <div class="category">
+    <div class="cat-head">🔌 ELECTRONICS & EQUIPMENT</div>
+    <label class="item"><input type="checkbox"><span class="name">Terminal listrik / power strip</span><span class="qty">2 pcs</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Adaptor universal tipe G</span><span class="qty">2–3 pcs</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Kabel USB multiport</span><span class="qty">2 pcs</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Timbangan koper</span><span class="qty">1 pcs</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Gembok koper</span><span class="qty">2–3 pcs</span></label>
+  </div>
+  <div class="category">
+    <div class="cat-head">☂️ WEATHER & OUTDOOR</div>
+    <label class="item"><input type="checkbox"><span class="name">Payung besar</span><span class="qty">2 pcs</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Jas hujan sekali pakai</span><span class="qty">6 pcs</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Tote bag lipat</span><span class="qty">3–4 pcs</span></label>
+  </div>
+  <div class="category">
+    <div class="cat-head">🩹 FIRST AID & MEDICAL</div>
+    <label class="item"><input type="checkbox"><span class="name">Kotak P3K kelompok</span><span class="qty">1 set</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Plester, kasa & antiseptik</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Obat-obatan umum</span></label>
+  </div>
+  <div class="category">
+    <div class="cat-head">🧼 CLEANING & SHARED SUPPLIES</div>
+    <label class="item"><input type="checkbox"><span class="name">Tisu gulung</span><span class="qty">2–3 rolls</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Tisu basah</span><span class="qty">2 packs</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Plastik sampah</span><span class="qty">1 roll</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Deterjen sachet</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Sabun cuci & spons kecil</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Ziplock berbagai ukuran</span></label>
+    <label class="item"><input type="checkbox"><span class="name">Lakban kecil & pulpen</span></label>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <h3>🤝 PIC Distribution</h3>
+  </div>
+  <p class="muted">Pembagian tanggung jawab barang kelompok.</p>
+  <div class="group-grid">
+    <div class="person"><b>👤 Person 1</b><p>Terminal listrik + adaptor</p></div>
+    <div class="person"><b>👤 Person 2</b><p>Terminal listrik + kabel multiport</p></div>
+    <div class="person"><b>👤 Person 3</b><p>P3K + obat umum</p></div>
+    <div class="person"><b>👤 Person 4</b><p>Payung besar + jas hujan</p></div>
+    <div class="person"><b>👤 Person 5</b><p>Tisu + plastik + ziplock</p></div>
+    <div class="person"><b>👤 Person 6</b><p>Timbangan koper + cleaning supplies</p></div>
+  </div>
+  <div class="note">
+    💡 PIC bisa diubah sesuai kesepakatan. Pastikan barang kelompok tidak membebani satu orang saja.
+  </div>
+</div>
+
+<div class="footer">
+  <b>✨ Before You Go!</b><br>
+  □ Cek masa berlaku paspor<br>
+  □ Isi SG Arrival Card & MDAC sesuai periode pengisian<br>
+  □ Aktivasi eSIM dan cek koneksi<br>
+  □ Pastikan kartu debit bisa digunakan di luar negeri<br>
+  □ Cek ulang tiket, penginapan & bagasi<br>
+  □ Pastikan power bank dibawa di kabin<br>
+  □ Timbang koper sebelum berangkat
+</div>
+
+<div style="text-align:center;margin:20px 0">
+  <button class="reset" id="reset-packing">↻ Reset all checklist</button>
+  <p class="muted">A Journey in Loving Memory of Ajeng ♡</p>
+</div>
+
+<script>
+(function(){
+ const root=document.getElementById('safar-packing');
+ if(root.dataset.ready) return;
+ root.dataset.ready='1';
+ const boxes=[...root.querySelectorAll('.item input')];
+ const key='safar-p2-packing-v1';
+ try {
+   const saved=JSON.parse(localStorage.getItem(key)||'[]');
+   boxes.forEach((b,i)=>b.checked=!!saved[i]);
+ } catch(e){}
+ function update(){
+   const done=boxes.filter(b=>b.checked).length;
+   const total=boxes.length;
+   const pct=total?Math.round(done/total*100):0;
+   root.querySelector('#total').textContent=total;
+   root.querySelector('#checked').textContent=done;
+   root.querySelector('#percent').textContent=pct+'%';
+   root.querySelector('#bar').style.width=pct+'%';
+   root.querySelector('#status').textContent=
+     pct===100?'Everything is ready! Safe travels! ♡':
+     pct>=70?'Almost there, keep going! ✨':
+     'Little by little, let’s get ready!';
+   const sections=[...root.querySelectorAll('.section')];
+   const personal=sections[0].querySelectorAll('.item input');
+   const group=sections[1].querySelectorAll('.item input');
+   const count=(arr)=>[...arr].filter(x=>x.checked).length+'/'+arr.length;
+   root.querySelector('#personal-count').textContent=count(personal);
+   root.querySelector('#group-count').textContent=count(group);
+   try{localStorage.setItem(key,JSON.stringify(boxes.map(b=>b.checked)))}catch(e){}
+ }
+ boxes.forEach(b=>b.addEventListener('change',update));
+ root.querySelector('#reset-packing').addEventListener('click',()=>{
+   if(confirm('Reset semua checklist?')){
+     boxes.forEach(b=>b.checked=false);update();
+   }
+ });
+ update();
+})();
+</script>
+</div>
