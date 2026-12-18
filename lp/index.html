@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sefitrah Wedding Organizer | Cimahi & Bandung</title>
+<meta name="description" content="Wedding organizer Cimahi & Bandung. Pernikahan sederhana, tenang, dan amanah. Wedding planning, WO on the day, dan paket custom sesuai budget.">
+<link rel="icon" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#25B29B;--deep:#12695A;--pale:#E7F2EE;--ivory:#FAF6EF;--ink:#221F1C;--soft:#55504A;--gold:#C9A227;--goldp:#F3E9C8;--line:rgba(34,31,28,.1)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--ivory);color:var(--ink);font:16px/1.65 'Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Newsreader',serif;font-weight:500;margin:0;letter-spacing:-.01em;line-height:1.2}
+h2{font-size:clamp(28px,4vw,38px)}p{margin:0}a{color:inherit}img{max-width:100%;display:block}
+.wrap{max-width:1040px;margin:auto;padding:0 24px}.sec{padding:84px 0}.pale{background:var(--pale)}
+.eyebrow{font:italic 15px 'Newsreader',serif;color:var(--deep);margin-bottom:10px}
+.btn{display:inline-block;padding:14px 28px;border-radius:100px;font-weight:600;font-size:15px;text-decoration:none;transition:.2s}
+.b1{background:var(--teal);color:#fff}.b1:hover{background:var(--deep);transform:translateY(-1px)}
+.b2{border:1.5px solid var(--teal);color:var(--deep)}.b2:hover{background:var(--pale)}
+header{position:sticky;top:0;z-index:9;background:rgba(250,246,239,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:500 20px 'Newsreader',serif}.brand img{height:36px}
+nav{display:none;gap:28px;font-size:14.5px;font-weight:500;color:var(--soft)}nav a{text-decoration:none}nav a:hover{color:var(--deep)}
+.hcta{padding:10px 20px;font-size:14px}
+@media(min-width:860px){nav{display:flex}}
+/* Hero dengan pola bintang halus */
+.hero{text-align:center;padding:96px 0 84px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M28 6l5.5 9.5L44 12l-3.5 10.5L50 28l-9.5 5.5L44 44l-10.5-3.5L28 50l-5.5-9.5L12 44l3.5-10.5L6 28l9.5-5.5L12 12l10.5 3.5z' fill='none' stroke='%2325B29B' stroke-opacity='.16'/%3E%3C/svg%3E")}
+.hero h1{font-size:clamp(34px,5.6vw,56px);max-width:760px;margin:0 auto}
+.hero .lede{max-width:520px;margin:20px auto 0;color:var(--soft);font-size:18px}
+.ctas{margin-top:32px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.chips{margin-top:44px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.chips span{background:#fff;border:1px solid var(--line);border-radius:100px;padding:7px 16px;font-size:13.5px;color:var(--soft)}
+.ayat{text-align:center;padding:40px 24px;background:var(--deep);color:#fff}
+.ayat p{font:italic 20px/1.6 'Newsreader',serif;max-width:640px;margin:auto}.ayat small{display:block;margin-top:8px;opacity:.75;font-size:13px}
+/* Cerita */
+.story{max-width:660px;margin:auto;text-align:center}.story p{color:var(--soft);margin-top:16px}
+/* Kartu */
+.grid{display:grid;gap:20px;margin-top:40px}
+@media(min-width:760px){.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}}
+.card{background:#fff;border:1px solid var(--line);border-top:4px solid var(--c,var(--teal));border-radius:16px;padding:28px 24px}
+.card h3{font-size:21px;margin-bottom:8px}.card p{color:var(--soft);font-size:15px}
+.paket{margin-top:28px;display:grid;gap:16px}@media(min-width:760px){.paket{grid-template-columns:1fr 1fr}}
+.pk{border-radius:16px;padding:24px;background:var(--pale);display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.pk h3{font-size:20px}.pk p{color:var(--soft);font-size:15px;flex:1}
+.promo{background:var(--goldp);border-radius:24px;padding:32px 36px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.promo h3{font-size:24px}.promo p{color:var(--soft);font-size:15px;margin-top:4px}.promo .b1{background:var(--gold)}.promo .b1:hover{background:#a9820f}
+.why h3{font-size:19px;margin-bottom:6px}.why p{color:var(--soft);font-size:15px}
+.adab{max-width:640px;margin:32px auto 0;padding:0;list-style:none;display:grid;gap:12px}
+.adab li{background:#fff;border-radius:14px;padding:16px 20px 16px 48px;position:relative;font-size:15.5px}
+.adab li:before{content:"✦";position:absolute;left:20px;color:var(--teal)}
+.steps{counter-reset:s}.step{counter-increment:s}.step h3{font-size:17px}.step h3:before{content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font:700 13px 'Plus Jakarta Sans';margin-right:10px;vertical-align:2px}
+.step p{color:var(--soft);font-size:14.5px;margin-top:6px}
+.gal{display:grid;gap:14px;margin-top:36px;grid-template-columns:1fr 1fr}@media(min-width:760px){.gal{grid-template-columns:repeat(4,1fr)}}
+.gal div{aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:repeating-linear-gradient(135deg,var(--pale),var(--pale) 14px,#fff 14px,#fff 28px)}.gal img{width:100%;height:100%;object-fit:cover}
+.tq{font:italic 17px/1.6 'Newsreader',serif;margin-bottom:14px}.who{font-size:14px;font-weight:600;color:var(--soft)}
+.final{background:var(--deep);color:#fff;border-radius:32px;padding:60px 32px;text-align:center}
+.final h2{color:#fff;max-width:600px;margin:auto}.final p{color:rgba(255,255,255,.82);max-width:480px;margin:14px auto 28px}.final .b1{background:#fff;color:var(--deep)}
+footer{background:var(--ink);color:rgba(255,255,255,.7);padding:48px 0 28px;font-size:14.5px}
+footer .wrap{display:grid;gap:28px}@media(min-width:760px){footer .wrap{grid-template-columns:1.4fr 1fr 1fr}}
+footer h4{color:#fff;margin:0 0 8px;font-size:14px}footer a{display:block;text-decoration:none;line-height:2}footer a:hover{color:#fff}
+.copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.12);padding-top:20px;font-size:13px;opacity:.7}
+.fab{position:fixed;right:18px;bottom:18px;z-index:9;width:54px;height:54px;border-radius:50%;background:var(--teal);display:grid;place-items:center;box-shadow:0 8px 24px rgba(18,105,90,.35)}
+.fab svg{width:26px;fill:#fff}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <a class="brand" href="#top"><img src="logo.png" alt="Sefitrah">Sefitrah</a>
+  <nav><a href="#layanan">Layanan</a><a href="#cara">Cara kerja kami</a><a href="#proses">Proses</a><a href="#testimoni">Testimoni</a></nav>
+  <a class="btn b1 hcta" href="https://wa.me/6285121310649?text=Assalamu'alaikum%20Sefitrah,%20saya%20ingin%20konsultasi%20wedding" target="_blank" rel="noopener">Konsultasi Gratis</a>
+</div></header>
+
+<section class="hero" id="top"><div class="wrap">
+  <p class="eyebrow">Wedding Organizer · Cimahi & Bandung</p>
+  <h1>Pernikahan yang sederhana, tenang, dan tetap jadi ceritamu.</h1>
+  <p class="lede">Dari planning sampai evaluasi, tim kami mendampingi dengan SOP yang jelas dan harga yang bisa disesuaikan dengan budget-mu.</p>
+  <div class="ctas">
+    <a class="btn b1" href="https://wa.me/6285121310649?text=Assalamu'alaikum%20Sefitrah,%20saya%20ingin%20konsultasi%20wedding" target="_blank" rel="noopener">Konsultasi Gratis via WhatsApp</a>
+    <a class="btn b2" href="#layanan">Lihat Layanan</a>
+  </div>
+  <div class="chips"><span>Amanah & transparan</span><span>Harga menyesuaikan budget</span><span>Tim putri untuk CPW, tim putra untuk CPP</span></div>
+</div></section>
+
+<div class="ayat"><p>“…agar kamu merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.”<small>QS. Ar-Rum: 21</small></p></div>
+
+<section class="sec"><div class="wrap story">
+  <p class="eyebrow">Kenapa Sefitrah</p>
+  <h2>Mengembalikan perayaan pernikahan ke fitrahnya.</h2>
+  <p>Sefitrah lahir dari Yayasan Bina Fitrah Umat, dan tim kami tumbuh dari sana. Kami percaya pernikahan tidak harus hingar bingar. Cukup sederhana, bermakna, dan tentu saja boleh disesuaikan dengan keinginanmu.</p>
+</div></section>
+
+<section class="sec pale" id="layanan"><div class="wrap">
+  <p class="eyebrow">Layanan</p><h2>Butuh bantuan yang seperti apa?</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Wedding Planning</h3><p>Dari konsep, anggaran, vendor, sampai timeline persiapan.</p></div>
+    <div class="card" style="--c:var(--deep)"><h3>WO On The Day</h3><p>Persiapan sudah beres? Kami pegang koordinasi dan jalannya acara di hari-H.</p></div>
+    <div class="card" style="--c:var(--gold)"><h3>Custom Wedding</h3><p>Pilih layanan yang kamu perlu saja, sesuai budget.</p></div>
+  </div>
+  <div class="paket">
+    <div class="pk"><h3>Paket Pilihan</h3><p>Pricelist siap pakai, tinggal pilih yang paling cocok.</p><a class="btn b1" href="https://wa.me/6285121310649?text=Assalamu'alaikum%20Sefitrah,%20boleh%20minta%20pricelist%20Paket%20Pilihan?" target="_blank" rel="noopener">Minta Pricelist</a></div>
+    <div class="pk"><h3>Paket Racikan</h3><p>Disusun khusus sesuai kebutuhan dan budget-mu.</p><a class="btn b2" href="https://wa.me/6285121310649?text=Assalamu'alaikum%20Sefitrah,%20saya%20tertarik%20Paket%20Racikan" target="_blank" rel="noopener">Ceritakan Kebutuhanmu</a></div>
+  </div>
+</div></section>
+
+<section class="sec" style="padding:56px 0"><div class="wrap"><div class="promo">
+  <div><h3>Mulai dikunci pelan-pelan, yuk.</h3><p>Diskon spesial untuk jasa kami, berlaku sampai Maret 2027.</p></div>
+  <a class="btn b1" href="https://wa.me/6285121310649?text=Assalamu'alaikum%20Sefitrah,%20saya%20mau%20tanya%20promo" target="_blank" rel="noopener">Ambil Promo</a>
+</div></div></section>
+
+<section class="sec pale why"><div class="wrap">
+  <p class="eyebrow">Yang bisa kamu pegang</p><h2>Harga jelas, kerja amanah.</h2>
+  <div class="grid g4">
+    <div><h3>Tidak harus mahal</h3><p>Harga disesuaikan budget, tanpa memaksa semua masuk satu paket.</p></div>
+    <div><h3>Kesepakatan tertulis</h3><p>Layanan, tanggung jawab, dan pembayaran dicatat sejak awal.</p></div>
+    <div><h3>Tim ber-SOP</h3><p>Dibekali SOP dari persiapan sampai hari-H.</p></div>
+    <div><h3>Layanan penuh</h3><p>Pilih WO on the day pun, pendampingan kami tidak dikurangi.</p></div>
+  </div>
+</div></section>
+
+<section class="sec" id="cara"><div class="wrap" style="text-align:center">
+  <p class="eyebrow">Cara kerja kami</p><h2>Adab yang kami jaga di hari-H</h2>
+  <ul class="adab" style="text-align:left">
+    <li>Jeda waktu adzan di sela rangkaian acara</li>
+    <li>Kru wanita khusus mendampingi CPW, kru laki-laki khusus CPP</li>
+    <li>Aurat CPW terjaga: tidak ada sesi foto saat tidak berhijab</li>
+    <li>Sebisa mungkin tanpa pre-wedding</li>
+  </ul>
+  <p style="margin-top:20px;color:var(--soft);font-size:15px">Konsep akhirnya tetap kamu yang menentukan. Kami hanya menjaganya tetap tenang.</p>
+</div></section>
+
+<section class="sec pale" id="proses"><div class="wrap">
+  <p class="eyebrow">Cara memulai</p><h2>Empat langkah sebelum hari akad</h2>
+  <div class="grid g4 steps">
+    <div class="step"><h3>Cerita dulu</h3><p>Kirim tanggal, lokasi, dan bayanganmu lewat WhatsApp.</p></div>
+    <div class="step"><h3>Petakan kebutuhan</h3><p>Kami bantu lihat yang sudah siap dan yang belum.</p></div>
+    <div class="step"><h3>Susun penawaran</h3><p>Layanan dan biaya sesuai budget-mu.</p></div>
+    <div class="step"><h3>Jalani bersama</h3><p>Timeline dan peran jelas sampai hari-H, lalu evaluasi.</p></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <p class="eyebrow">Momen yang kami dampingi</p><h2>Beberapa hari besar bersama Sefitrah</h2>
+  <div class="gal">
+    <div><img src="foto/1.jpg" alt="Dokumentasi acara Sefitrah" loading="lazy" onerror="this.remove()"></div>
+    <div><img src="foto/2.jpg" alt="Dokumentasi acara Sefitrah" loading="lazy" onerror="this.remove()"></div>
+    <div><img src="foto/3.jpg" alt="Dokumentasi acara Sefitrah" loading="lazy" onerror="this.remove()"></div>
+    <div><img src="foto/4.jpg" alt="Dokumentasi acara Sefitrah" loading="lazy" onerror="this.remove()"></div>
+  </div>
+</div></section>
+
+<section class="sec pale" id="testimoni"><div class="wrap">
+  <p class="eyebrow">Kata mereka</p><h2>Yang telah dibersamai Sefitrah</h2>
+  <!-- GANTI dengan testimoni asli klien -->
+  <div class="grid g3">
+    <div class="card"><p class="tq">“Awalnya kami kewalahan membagi tugas dan koordinasi vendor. Setelah dibantu Sefitrah, jadi jelas siapa mengurus apa.”</p><p class="who">Fulanah & Fulan, Cimahi</p></div>
+    <div class="card"><p class="tq">“Pembayarannya jelas dan bisa dicicil, jadi tidak terlalu berat menjelang hari-H.”</p><p class="who">Nama Klien, Resepsi di Bandung</p></div>
+    <div class="card"><p class="tq">“Komunikasinya enak, setiap pertanyaan kami dijawab dengan detail dan sabar.”</p><p class="who">Nama Klien, Akad di Bandung Barat</p></div>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap"><div class="final">
+  <h2>Sudah punya tanggal atau baru punya bayangan? Ceritakan saja.</h2>
+  <p>Konsultasi gratis, tanpa harus langsung memilih paket.</p>
+  <a class="btn b1" href="https://wa.me/6285121310649?text=Assalamu'alaikum%20Sefitrah,%20saya%20ingin%20konsultasi%20wedding" target="_blank" rel="noopener">Chat via WhatsApp</a>
+</div></div></section>
+
+<footer><div class="wrap">
+  <div><a class="brand" href="#top" style="color:#fff"><img src="logo.png" alt="" style="height:30px">Sefitrah</a><p style="margin-top:12px;max-width:280px">Wedding organizer untuk pernikahan yang sederhana, tenang, dan amanah.</p></div>
+  <div><h4>Kontak</h4><a href="https://wa.me/6285121310649" target="_blank" rel="noopener">WhatsApp 0851-2131-0649</a><a href="https://instagram.com/sefitrah" target="_blank" rel="noopener">Instagram @sefitrah</a></div>
+  <div><h4>Jelajahi</h4><a href="#layanan">Layanan</a><a href="#cara">Cara kerja kami</a><a href="#proses">Proses</a></div>
+  <div class="copy">© 2026 Sefitrah Wedding Organizer · Cimahi & Bandung</div>
+</div></footer>
+
+<a class="fab" href="https://wa.me/6285121310649" target="_blank" rel="noopener" aria-label="Chat WhatsApp"><svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.39 1.26 4.81L2 22l5.42-1.42a9.87 9.87 0 0 0 4.62 1.18c5.46 0 9.9-4.45 9.9-9.91C21.96 6.45 17.5 2 12.04 2zm4.53 11.9c-.25-.13-1.47-.72-1.7-.81-.23-.08-.4-.13-.56.13-.17.25-.65.81-.8.98-.15.17-.29.19-.54.06-.25-.13-1.06-.39-2.02-1.25-.75-.67-1.25-1.5-1.4-1.75-.15-.25-.02-.39.11-.51.11-.11.25-.29.37-.44.12-.15.16-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.42h-.48a.92.92 0 0 0-.67.31c-.23.25-.87.85-.87 2.07s.89 2.4 1.01 2.57c.13.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.16-.48-.29z"/></svg></a>
+</body>
+</html>
